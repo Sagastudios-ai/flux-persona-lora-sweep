@@ -1,0 +1,206 @@
+{
+  "_meta": {
+    "generated_at": "2026-08-09T15:54:26+00:00",
+    "generator_version": "1.0",
+    "mode": "round2-screen",
+    "subject": "subject",
+    "trigger": "ohwx",
+    "hw": "l40s",
+    "dataset_root": "datasets/processed/subject",
+    "backbone": null,
+    "axes": {
+      "rank": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "lr": [
+        5e-05,
+        0.0001,
+        0.0002
+      ],
+      "caps_by_lr": {
+        "0.0002": 3000,
+        "0.0001": 4000,
+        "5e-05": 5000
+      },
+      "n_images": [
+        20
+      ],
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0
+    },
+    "n_runs": 12
+  },
+  "runs": [
+    {
+      "name": "rnd2_r4_lr5e-5_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 4,
+      "lr": 5e-05,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r4_lr5e-5_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 5000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r4_lr1e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 4,
+      "lr": 0.0001,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r4_lr1e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 4000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r4_lr2e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 4,
+      "lr": 0.0002,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r4_lr2e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 3000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r8_lr5e-5_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 8,
+      "lr": 5e-05,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r8_lr5e-5_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 5000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r8_lr1e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 8,
+      "lr": 0.0001,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r8_lr1e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 4000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r8_lr2e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 8,
+      "lr": 0.0002,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r8_lr2e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 3000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r16_lr5e-5_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 16,
+      "lr": 5e-05,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r16_lr5e-5_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 5000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r16_lr1e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 16,
+      "lr": 0.0001,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r16_lr1e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 4000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r16_lr2e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 16,
+      "lr": 0.0002,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r16_lr2e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 3000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r32_lr5e-5_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 32,
+      "lr": 5e-05,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r32_lr5e-5_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 5000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r32_lr1e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 32,
+      "lr": 0.0001,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r32_lr1e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 4000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "rnd2_r32_lr2e-4_n20_ts-sigmoid_drop0.0_l40s",
+      "round": 2,
+      "rank": 32,
+      "lr": 0.0002,
+      "n_images": 20,
+      "hw": "l40s",
+      "dataset_path": "datasets/processed/subject_n20",
+      "config_path": "configs/rendered/rnd2_r32_lr2e-4_n20_ts-sigmoid_drop0.0_l40s.yaml",
+      "steps_cap": 3000,
+      "timestep_type": "sigmoid",
+      "lora_dropout": 0.0,
+      "status": "ok"
+    }
+  ]
+}

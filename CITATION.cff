@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Training a Persona LoRA on FLUX.1 [dev]: Choose the Learning Rate, Not the Rank, and Stop Once the Face Stops Improving"
+type: software
+authors:
+  - name: "Saagas Inc."
+repository-code: "https://github.com/Sagastudios-ai/flux-persona-lora-sweep"
+url: "https://github.com/Sagastudios-ai/flux-persona-lora-sweep"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+abstract: >-
+  Technical report, configs, dataset, generation and scoring code, per-bucket
+  scores and figures for a LoRA sweep on FLUX.1 [dev]: 12 configurations (rank
+  4, 8, 16, 32 at learning rate 2e-4, 1e-4, 5e-5), 98 checkpoints, each scored
+  on 25 prompts for face similarity and CLIP score.
+keywords:
+  - FLUX.1
+  - LoRA
+  - fine-tuning
+  - diffusion
+  - evaluation

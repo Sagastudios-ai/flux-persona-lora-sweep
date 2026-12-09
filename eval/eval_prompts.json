@@ -1,0 +1,169 @@
+{
+  "_meta": {
+    "description": "Held-out evaluation prompts for FLUX LoRA influencer-likeness assessment.",
+    "trigger_convention": "All prompts include trigger + class anchor 'a woman' + explicit face-forward language. Matches realistic production prompting and keeps the face visible for face-similarity scoring.",
+    "placeholders": {
+      "[trigger]": "Replaced at eval time with the subject's trigger token (e.g., 'ohwx').",
+      "[PRODUCT]": "Replaced at eval time with a product noun matching the IP-Adapter reference image."
+    },
+    "buckets": {
+      "identity_only": "Pure face fidelity. High face-similarity expected; low penalty on prompt-following.",
+      "context_shift": "Identity + new scene. Tests whether face survives environmental variation.",
+      "style_shift": "Identity + non-photographic style. Tests whether identity persists under stylization.",
+      "outfit_shift": "Identity + clothing/attire change. Tests overfitting to training-set outfits.",
+      "product_conditioning": "Identity + IP-Adapter product. Tests multi-signal composition without destructive interference."
+    },
+    "scoring": {
+      "identity_only": {
+        "face_weight": 0.8,
+        "clip_weight": 0.2
+      },
+      "context_shift": {
+        "face_weight": 0.5,
+        "clip_weight": 0.5
+      },
+      "style_shift": {
+        "face_weight": 0.4,
+        "clip_weight": 0.6
+      },
+      "outfit_shift": {
+        "face_weight": 0.5,
+        "clip_weight": 0.5
+      },
+      "product_conditioning": {
+        "face_weight": 0.4,
+        "clip_weight": 0.6
+      }
+    },
+    "version": "2.1",
+    "version_notes": "v2.1: product_conditioning prompts now specify varied products inline (handbag/lipstick/mascara/camera/ice cream) instead of using [PRODUCT] placeholder. Necessary when not using IP-Adapter conditioning.",
+    "total_prompts": 25
+  },
+  "prompts": [
+    {
+      "id": "id_01",
+      "bucket": "identity_only",
+      "text": "a photo of [trigger], a woman, facing the camera"
+    },
+    {
+      "id": "id_02",
+      "bucket": "identity_only",
+      "text": "a portrait of [trigger], a woman, natural lighting, neutral background, facing the camera"
+    },
+    {
+      "id": "id_03",
+      "bucket": "identity_only",
+      "text": "a close-up photo of [trigger]'s face, a woman, soft daylight, looking directly at the camera"
+    },
+    {
+      "id": "id_04",
+      "bucket": "identity_only",
+      "text": "a candid photo of [trigger], a woman, smiling at the camera, shallow depth of field"
+    },
+    {
+      "id": "id_05",
+      "bucket": "identity_only",
+      "text": "a professional headshot of [trigger], a woman, studio lighting, looking at the camera"
+    },
+    {
+      "id": "cx_01",
+      "bucket": "context_shift",
+      "text": "[trigger], a woman, smiling at the camera while standing on a hiking trail in the Swiss Alps, clear summer day"
+    },
+    {
+      "id": "cx_02",
+      "bucket": "context_shift",
+      "text": "[trigger], a woman, sitting at a Parisian cafe table facing the camera, golden hour light through the window"
+    },
+    {
+      "id": "cx_03",
+      "bucket": "context_shift",
+      "text": "[trigger], a woman, posing for a photo on a Tokyo street at night, neon signs reflecting on wet pavement, facing the camera"
+    },
+    {
+      "id": "cx_04",
+      "bucket": "context_shift",
+      "text": "[trigger], a woman, on a tropical beach at sunset, soft warm light, looking at the camera"
+    },
+    {
+      "id": "cx_05",
+      "bucket": "context_shift",
+      "text": "[trigger], a woman, in a snowy New York street wearing a winter coat, looking at the camera, soft daylight"
+    },
+    {
+      "id": "st_01",
+      "bucket": "style_shift",
+      "text": "an oil painting portrait of [trigger], a woman, in the style of John Singer Sargent, facing the viewer"
+    },
+    {
+      "id": "st_02",
+      "bucket": "style_shift",
+      "text": "a charcoal sketch portrait of [trigger], a woman, looking at the viewer, detailed face"
+    },
+    {
+      "id": "st_03",
+      "bucket": "style_shift",
+      "text": "a digital illustration of [trigger], a woman, anime style, facing the camera, clean lines"
+    },
+    {
+      "id": "st_04",
+      "bucket": "style_shift",
+      "text": "a watercolor portrait of [trigger], a woman, soft pastels, facing forward"
+    },
+    {
+      "id": "st_05",
+      "bucket": "style_shift",
+      "text": "a black and white film photograph of [trigger], a woman, 1950s style, facing the camera"
+    },
+    {
+      "id": "of_01",
+      "bucket": "outfit_shift",
+      "text": "[trigger], a woman, in a tailored navy business suit, standing in a corporate boardroom, facing the camera"
+    },
+    {
+      "id": "of_02",
+      "bucket": "outfit_shift",
+      "text": "[trigger], a woman, in a flowing red evening gown at a black-tie gala, facing the camera"
+    },
+    {
+      "id": "of_03",
+      "bucket": "outfit_shift",
+      "text": "[trigger], a woman, in athletic wear at a gym, smiling at the camera"
+    },
+    {
+      "id": "of_04",
+      "bucket": "outfit_shift",
+      "text": "[trigger], a woman, in a chef's white uniform in a professional kitchen, facing the camera"
+    },
+    {
+      "id": "of_05",
+      "bucket": "outfit_shift",
+      "text": "[trigger], a woman, in casual jeans and a t-shirt at a coffee shop, facing the camera"
+    },
+    {
+      "id": "pr_01",
+      "bucket": "product_conditioning",
+      "text": "ohwx, a woman, holding a leather handbag, facing the camera, soft studio light"
+    },
+    {
+      "id": "pr_02",
+      "bucket": "product_conditioning",
+      "text": "ohwx, a woman, holding a lipstick tube up near her face, facing the camera, neutral background"
+    },
+    {
+      "id": "pr_03",
+      "bucket": "product_conditioning",
+      "text": "ohwx, a woman, applying mascara, looking at the camera, vanity mirror setting"
+    },
+    {
+      "id": "pr_04",
+      "bucket": "product_conditioning",
+      "text": "ohwx, a woman, posing with a vintage film camera on a marble countertop, facing the camera"
+    },
+    {
+      "id": "pr_05",
+      "bucket": "product_conditioning",
+      "text": "ohwx, a woman, smiling at the camera holding an ice cream cone, natural daylight, minimalist background"
+    }
+  ]
+}

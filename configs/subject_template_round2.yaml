@@ -1,0 +1,74 @@
+# Round 2 subject + sweep-axis overrides for one FLUX LoRA training run.
+#
+# Differences from subject_template.yaml (Round 1), per the R1->R2 delta
+# table in analysis/README.md (A8):
+#   - lr_scheduler: constant_with_warmup (R1: cosine). Cosine's horizon is
+#     wired to `steps`, entangling duration with the LR-at-step function;
+#     constant makes `steps` mean duration only and resume-to-extend legal.
+#     constant_with_warmup (scheduler.py) deletes total_iters (no horizon)
+#     and takes num_warmup_steps via lr_scheduler_params - the bare
+#     'constant' branch maps to ConstantLR, which is horizon-coupled.
+#   - steps: per-LR cap passed explicitly by generate_sweep.py
+#     (3000/4000/5000 for 2e-4/1e-4/5e-5), not STEPS_BY_N_IMAGES.
+#   - timestep_type: set explicitly (R1 inherited the sigmoid default
+#     silently); an A5 sweep axis in the regularization block.
+#   - network.dropout: LoRA dropout, an A5 arm (0.0 everywhere in the
+#     screen). Distinct from caption_dropout_rate 0.05, which is held
+#     constant in _base.yaml.
+#   - max_step_saves_to_keep: 20 (R1: 4). Cells produce up to 14
+#     checkpoints at the extension ceiling; 4 would silently delete the
+#     early trajectory.
+#   - meta.training_seed: exported as SEED by the launcher; run.py seeds
+#     python/numpy/torch/cuda globally. R1 was unseeded.
+#
+# Placeholders: {{SUBJECT}} {{TRIGGER}} {{DATASET_PATH}} {{N_IMAGES}}
+#   {{RANK}} {{LR}} {{STEPS}} {{TIMESTEP_TYPE}} {{LORA_DROPOUT}}
+#   {{TRAINING_SEED}} {{HW_TAG}} {{RUN_NAME}}
+
+config:
+  name: "{{RUN_NAME}}"
+  process:
+    - training_folder: "../outputs/{{HW_TAG}}/{{SUBJECT}}"
+      network:
+        linear: {{RANK}}
+        linear_alpha: {{RANK}}
+        dropout: {{LORA_DROPOUT}}
+      save:
+        max_step_saves_to_keep: 20
+      datasets:
+        - folder_path: "{{DATASET_PATH}}"
+      train:
+        steps: {{STEPS}}
+        lr: {{LR}}
+        # lr_warmup_steps is a DEAD KEY: no code in ai-toolkit consumes it
+        # (verified repo-wide 2026-08-09). Round 1's documented '50-step
+        # warmup' therefore never existed. Overridden to 0 here so the
+        # config states the truth; the real warmup is num_warmup_steps in
+        # lr_scheduler_params below, on the verified scheduler path.
+        lr_warmup_steps: 0
+        lr_scheduler: "constant_with_warmup"
+        lr_scheduler_params:
+          num_warmup_steps: 50
+        timestep_type: "{{TIMESTEP_TYPE}}"
+      sample:
+        prompts:
+          - "a portrait of {{TRIGGER}}, a woman, natural lighting, neutral background, facing the camera"
+          - "{{TRIGGER}}, a woman, smiling at the camera while standing on a hiking trail in the Swiss Alps, clear summer day"
+          - "an oil painting portrait of {{TRIGGER}}, a woman, in the style of John Singer Sargent, facing the viewer"
+          - "{{TRIGGER}}, a woman, in a tailored navy business suit, standing in a corporate boardroom, facing the camera"
+
+meta:
+  name: "flux-influencer-lora"
+  version: "2.0"
+  round: 2
+  subject: "{{SUBJECT}}"
+  trigger: "{{TRIGGER}}"
+  hardware: "{{HW_TAG}}"
+  training_seed: {{TRAINING_SEED}}
+  sweep_axes:
+    rank: {{RANK}}
+    lr: {{LR}}
+    n_images: {{N_IMAGES}}
+    steps_cap: {{STEPS}}
+    timestep_type: "{{TIMESTEP_TYPE}}"
+    lora_dropout: {{LORA_DROPOUT}}

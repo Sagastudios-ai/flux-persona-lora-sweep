@@ -1,0 +1,87 @@
+job: extension
+config:
+  name: subject_rnd2_r16_lr5e-5_n20_ts-sigmoid_drop0.0_l40s
+  process:
+  - type: sd_trainer
+    training_folder: ../outputs/l40s/subject
+    device: cuda:0
+    log:
+      log_every: 10
+      use_wandb: true
+      project_name: flux-personalization-research
+    network:
+      type: lora
+      linear: 16
+      linear_alpha: 16
+      dropout: 0.0
+    save:
+      dtype: float16
+      save_every: 500
+      max_step_saves_to_keep: 20
+      push_to_hub: false
+    datasets:
+    - folder_path: ../datasets/processed/subject_n20
+      caption_ext: txt
+      caption_dropout_rate: 0.05
+      shuffle_tokens: false
+      cache_latents_to_disk: true
+      resolution:
+      - 1024
+    train:
+      batch_size: 1
+      steps: 5000
+      gradient_accumulation_steps: 4
+      train_unet: true
+      train_text_encoder: false
+      content_or_style: balanced
+      gradient_checkpointing: true
+      noise_scheduler: flowmatch
+      optimizer: adamw8bit
+      lr: 5e-05
+      lr_scheduler: constant_with_warmup
+      lr_warmup_steps: 0
+      dtype: bf16
+      ema_config:
+        use_ema: false
+      lr_scheduler_params:
+        num_warmup_steps: 50
+      timestep_type: sigmoid
+    model:
+      name_or_path: black-forest-labs/FLUX.1-dev
+      is_flux: true
+      quantize: false
+      low_vram: false
+    sample:
+      sampler: flowmatch
+      sample_every: 500
+      width: 1024
+      height: 1024
+      prompts:
+      - a portrait of ohwx, a woman, natural lighting, neutral background, facing
+        the camera
+      - ohwx, a woman, smiling at the camera while standing on a hiking trail in the
+        Swiss Alps, clear summer day
+      - an oil painting portrait of ohwx, a woman, in the style of John Singer Sargent,
+        facing the viewer
+      - ohwx, a woman, in a tailored navy business suit, standing in a corporate boardroom,
+        facing the camera
+      neg: ''
+      seed: 42
+      walk_seed: true
+      guidance_scale: 4.0
+      sample_steps: 20
+meta:
+  name: flux-influencer-lora
+  version: '2.0'
+  round: 2
+  subject: subject
+  trigger: ohwx
+  hardware: l40s
+  training_seed: 42
+  sweep_axes:
+    rank: 16
+    lr: 5e-05
+    n_images: 20
+    steps_cap: 5000
+    timestep_type: sigmoid
+    lora_dropout: 0.0

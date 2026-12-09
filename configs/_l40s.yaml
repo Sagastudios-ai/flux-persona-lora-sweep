@@ -1,0 +1,22 @@
+# L40S (g6e.2xlarge) hardware overrides for FLUX LoRA training.
+#
+# Constraints:
+# - 48 GB VRAM, 64 GB system RAM
+# - Native bf16 (Ada Lovelace) — preferred for numerical stability
+# - Fits all sweep ranks (8/16/32/64) unquantized at 1024px
+#
+# Use this for rank 64 runs and any multi-conditioning experiments.
+
+config:
+  process:
+    - train:
+        dtype: "bf16"
+      datasets:
+        - resolution: [1024]
+      model:
+        quantize: false
+        low_vram: false
+      sample:
+        width: 1024
+        height: 1024
+        guidance_scale: 4.0

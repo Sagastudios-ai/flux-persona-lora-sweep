@@ -1,0 +1,159 @@
+# Shared training defaults for FLUX LoRA influencer-likeness runs.
+#
+# Merged with a hardware-tier override (_t4.yaml / _a10g.yaml / _l40s.yaml)
+# and a subject-specific file (subject_template.yaml) via scripts/render_config.py.
+#
+# DO NOT pass this file directly to ai-toolkit. Use render_config.py to produce
+# a fully-merged config under configs/ai-toolkit/_generated/, then run that.
+
+job: extension
+config:
+  # Run name — overridden per-run. Placeholder kept for schema validity.
+  name: "BASE_PLACEHOLDER"
+
+  process:
+    - type: 'sd_trainer'
+
+      # Output paths — overridden per-subject in subject_template.yaml
+      training_folder: "../outputs/HW_PLACEHOLDER/SUBJECT_PLACEHOLDER"
+      device: cuda:0
+
+      # ---------------------------------------------------------------------
+      # Experiment tracking — Weights & Biases
+      # The run name is taken from `config.name` (the rendered run id, e.g.
+      # subject_r16_lr1e-4_n20_a10g). entity is set explicitly so each
+      # run lands in the right place regardless of W&B default-entity setting.
+      # ---------------------------------------------------------------------
+      # Block must be named 'logging': BaseSDTrainProcess reads
+      # get_conf('logging', {}). It was named 'log' from Phase 1 through
+      # Round 2, so LoggingConfig received an empty dict and every field
+      # here fell back to its default - use_wandb False, log_every 100.
+      # No run in Round 1 or Round 2 logged to W&B; their loss curves
+      # exist only in the script(1) training logs.
+      logging:
+        log_every: 10                 # loss + LR every 10 steps
+        # Disabled 2026-08-17. Renaming this block from 'log' to 'logging'
+        # made it live for the first time - and W&B then failed hard:
+        # 'entity <wandb-entity> not found during upsertBucket', which
+        # ai-toolkit does not catch, so training aborted before step 1.
+        # The entity has to exist (or WANDB_ENTITY be set to one that
+        # does) before this can be turned back on. Nothing downstream
+        # reads W&B; loss curves are in the script(1) logs.
+        use_wandb: false
+        project_name: flux-personalization-research
+        # NOTE: ai-toolkit does not read 'entity' from YAML. Set WANDB_ENTITY
+        # in the environment (or `wandb login --relogin`) to route runs to a
+        # specific entity. Without it, runs go to the default entity from
+        # `wandb login`.
+
+      # ---------------------------------------------------------------------
+      # Network (the LoRA adapter itself)
+      # rank=alpha keeps the LoRA scale at 1.0 (Decision: keep alpha=rank for now).
+      # ---------------------------------------------------------------------
+      network:
+        type: "lora"
+        linear: 16          # rank — swept across {8, 16, 32, 64}
+        linear_alpha: 16    # alpha — kept equal to rank
+
+      # ---------------------------------------------------------------------
+      # Checkpoint saving
+      # save_every 500 gives 4 checkpoints over a 2000-step run.
+      # max_step_saves_to_keep=4 prevents disk fill on longer runs.
+      # ---------------------------------------------------------------------
+      save:
+        dtype: float16
+        save_every: 500
+        max_step_saves_to_keep: 4
+        push_to_hub: false
+
+      # ---------------------------------------------------------------------
+      # Dataset — populated per-subject in subject_template.yaml
+      # caption_ext=txt expects sidecar caption files next to each image.
+      # caption_dropout_rate=0.05 lightly regularizes by occasionally training
+      #   on image-only (no caption). Helps prompt-following.
+      # cache_latents_to_disk reuses VAE-encoded latents across epochs.
+      # ---------------------------------------------------------------------
+      datasets:
+        - folder_path: "DATASET_PATH_PLACEHOLDER"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.05
+          shuffle_tokens: false
+          cache_latents_to_disk: true
+          resolution: [1024]   # hardware override may switch to [512] on T4
+
+      # ---------------------------------------------------------------------
+      # Training loop
+      #
+      # Locked decisions (from #6 review):
+      # - optimizer: adamw8bit (bitsandbytes 8-bit, memory-efficient, well-tested)
+      # - noise_scheduler: flowmatch (REQUIRED for FLUX; rectified-flow)
+      # - lr_scheduler: cosine with 50-step warmup (smooth decay, stable start)
+      # - train_text_encoder: false (rarely helps FLUX likeness, doubles memory)
+      # - gradient_accumulation_steps: 4 (effective batch=4, memory-safe everywhere)
+      # - gradient_checkpointing: true (saves VRAM, ~25% slower)
+      #
+      # Swept axes (subject_template/sweep overrides):
+      # - steps: scales with dataset size (n10=1500, n20=2000, n30=2500, n40=3000)
+      # - lr: {5e-5, 1e-4, 2e-4}
+      # - network.linear / linear_alpha: {8, 16, 32, 64}
+      # ---------------------------------------------------------------------
+      train:
+        batch_size: 1
+        steps: 2000
+        gradient_accumulation_steps: 4
+        train_unet: true
+        train_text_encoder: false
+        content_or_style: "balanced"
+        gradient_checkpointing: true
+        noise_scheduler: "flowmatch"
+        optimizer: "adamw8bit"
+        lr: 1e-4
+        lr_scheduler: "cosine"
+        lr_warmup_steps: 50
+        # Mixed precision — set per hardware (fp16 on T4, bf16 on A10G/L40S)
+        dtype: "bf16"
+        # EMA disabled (Decision: keep off)
+        ema_config:
+          use_ema: false
+
+      # ---------------------------------------------------------------------
+      # Model — FLUX.1-dev
+      # quantize/low_vram are flipped per hardware tier.
+      # ---------------------------------------------------------------------
+      model:
+        name_or_path: "black-forest-labs/FLUX.1-dev"
+        is_flux: true
+        quantize: false    # T4 override sets true
+        low_vram: false    # T4 override sets true
+
+      # ---------------------------------------------------------------------
+      # In-training sampling — quick visual progress check in W&B every 500 steps.
+      # 4 prompts cover 4 of the 5 eval buckets (product_conditioning needs IP-Adapter,
+      # which isn't loaded during training, so it's skipped here).
+      # SUBJECT_TRIGGER is substituted per-run by render_config.py.
+      # ---------------------------------------------------------------------
+      sample:
+        sampler: "flowmatch"
+        sample_every: 500
+        width: 1024
+        height: 1024
+        prompts:
+          # One prompt per eval bucket (minus product, which needs IP-Adapter).
+          # All include class anchor "a woman" + face-forward direction so that
+          # step-0 baseline samples are inspectable before training begins.
+          - "a portrait of [trigger], a woman, natural lighting, neutral background, facing the camera"
+          - "[trigger], a woman, smiling at the camera while standing on a hiking trail in the Swiss Alps, clear summer day"
+          - "an oil painting portrait of [trigger], a woman, in the style of John Singer Sargent, facing the viewer"
+          - "[trigger], a woman, in a tailored navy business suit, standing in a corporate boardroom, facing the camera"
+        neg: ""
+        seed: 42
+        walk_seed: true
+        guidance_scale: 4.0
+        sample_steps: 20
+
+# ---------------------------------------------------------------------
+# Experiment tracking
+# ---------------------------------------------------------------------
+meta:
+  name: "flux-influencer-lora"
+  version: "1.0"
